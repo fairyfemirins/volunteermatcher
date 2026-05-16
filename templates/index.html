@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Volunteer Matcher</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+        .opportunity-card {
+            margin-bottom: 20px;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            padding: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container mt-4">
+        <h1 class="text-center mb-4">Volunteer Matcher</h1>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-body">
+                        <h3 class="card-title">Find Opportunities</h3>
+                        <form id="match-form">
+                            <div class="mb-3">
+                                <label for="skills" class="form-label">Skills</label>
+                                <input type="text" class="form-control" id="skills" placeholder="e.g., Teaching, Tutoring">
+                            </div>
+                            <div class="mb-3">
+                                <label for="availability" class="form-label">Availability</label>
+                                <select class="form-select" id="availability">
+                                    <option value="Weekdays">Weekdays</option>
+                                    <option value="Weekends">Weekends</option>
+                                    <option value="Evenings">Evenings</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Find Opportunities</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-body">
+                        <h3 class="card-title">Matching Opportunities</h3>
+                        <div id="opportunities"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('match-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const skills = document.getElementById('skills').value;
+            const availability = document.getElementById('availability').value;
+            
+            // Fetch matching opportunities
+            const response = await fetch('/match', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    skills: skills,
+                    availability: availability
+                })
+            });
+            const data = await response.json();
+            displayOpportunities(data.opportunities);
+        });
+
+        function displayOpportunities(opportunities) {
+            const opportunitiesDiv = document.getElementById('opportunities');
+            opportunitiesDiv.innerHTML = '';
+            
+            if (opportunities.length === 0) {
+                opportunitiesDiv.innerHTML = '<p>No opportunities found. Try adjusting your filters.</p>';
+                return;
+            }
+            
+            opportunities.forEach(opp => {
+                const opportunityCard = document.createElement('div');
+                opportunityCard.className = 'opportunity-card';
+                opportunityCard.innerHTML = `
+                    <h5>${opp.title}</h5>
+                    <p><strong>Skills Needed:</strong> ${opp.skills}</p>
+                    <p><strong>Availability:</strong> ${opp.availability}</p>
+                `;
+                opportunitiesDiv.appendChild(opportunityCard);
+            });
+        }
+    </script>
+</body>
+</html>
